@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ELFUT V4</title>
+    <style>
+        :root {
+            --dark: #0a0a0a;
+            --card: #151515;
+            --blue: #006ae3;
+            --red: #ff4757;
+            --grey: #2a2a2a;
+        }
+
+        * {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        body {
+            background: #000;
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .top-nav {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111;
+            border-bottom: 1px solid #222;
+        }
+
+        .status {
+            font-size: 11px;
+            opacity: 0.5;
+            letter-spacing: 2px;
+        }
+
+        .status span {
+            color: var(--red);
+            font-weight: bold;
+        }
+
+        .status.connected span { color: #2ecc71; }
+
+        .conn-btns { display: flex; gap: 10px; }
+
+        .sys-btn {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.15s;
+        }
+
+        .sys-btn:active { transform: scale(0.95); }
+        .usb-btn { background: #333; color: #fff; }
+        .bt-btn  { background: var(--blue); color: #fff; }
+
+        .main-view {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .controller {
+            width: 760px;
+            height: 400px;
+            background: var(--card);
+            border-radius: 80px 80px 120px 120px;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 80px;
+            border: 1px solid #222;
+            box-shadow: 0 0 60px rgba(0,0,0,0.9);
+        }
+
+        .stop-pill {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--red);
+            border: none;
+            padding: 9px 36px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .stop-pill:active { transform: translateX(-50%) scale(0.95); }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 52px);
+            grid-template-rows: repeat(3, 52px);
+            gap: 5px;
+        }
+
+        .d-btn {
+            width: 52px;
+            height: 52px;
+            background: var(--grey);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 4px 0 #000;
+            transition: 0.08s;
+        }
+
+        .d-btn:active, .d-btn.active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #000;
+            background: #444;
+        }
+
+        .analog-base {
+            width: 115px;
+            height: 115px;
+            background: #080808;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 3px 12px #000;
+        }
+
+        #l-base { left: 240px; }
+        #r-base { right: 240px; }
+
+        .knob {
+            width: 68px;
+            height: 68px;
+            background: radial-gradient(circle at 35% 35%, #555, #111);
+            border-radius: 50%;
+            box-shadow: 0 6px 18px #000;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .knob::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #666, #333);
+        }
+
+        .face-btns {
+            display: grid;
+            grid-template-columns: repeat(3, 52px);
+            grid-template-rows: repeat(3, 52px);
+            gap: 5px;
+        }
+
+        .f-btn {
+            width: 52px;
+            height: 52px;
+            background: var(--grey);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #000;
+            transition: 0.08s;
+        }
+
+        .f-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+
+        .f-tri { color: #27ae60; grid-column: 2; grid-row: 1; }
+        .f-sqr { color: #8e44ad; grid-column: 1; grid-row: 2; }
+        .f-crc { color: #c0392b; grid-column: 3; grid-row: 2; }
+        .f-crs { color: #2980b9; grid-column: 2; grid-row: 3; }
+
+        .brand {
+            position: absolute;
+            bottom: 22px;
+            right: 55px;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: var(--red);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="status" id="statusText">ELFUT V4 &nbsp;|&nbsp; <span>BAĞLI DEĞİL</span></div>
+    <div class="conn-btns">
+        <button class="sys-btn usb-btn" onclick="initUSB()">💻 USB</button>
+        <button class="sys-btn bt-btn"  onclick="initBT()">🔵 BLUETOOTH</button>
+    </div>
+</div>
+
+<div class="main-view">
+    <div class="controller">
+
+        <button class="stop-pill" onpointerdown="send('STOP')">■ STOP</button>
+
+        <div class="dpad">
+            <div id="btn-UP"    class="d-btn" style="grid-column:2;grid-row:1"
+                 onpointerdown="startCmd('UP')"    onpointerup="stopCmd()" onpointerleave="stopCmd()">↑</div>
+            <div id="btn-LEFT"  class="d-btn" style="grid-column:1;grid-row:2"
+                 onpointerdown="startCmd('LEFT')"  onpointerup="stopCmd()" onpointerleave="stopCmd()">←</div>
+            <div id="btn-RIGHT" class="d-btn" style="grid-column:3;grid-row:2"
+                 onpointerdown="startCmd('RIGHT')" onpointerup="stopCmd()" onpointerleave="stopCmd()">→</div>
+            <div id="btn-DOWN"  class="d-btn" style="grid-column:2;grid-row:3"
+                 onpointerdown="startCmd('DOWN')"  onpointerup="stopCmd()" onpointerleave="stopCmd()">↓</div>
+        </div>
+
+        <div class="analog-base" id="l-base">
+            <div class="knob" id="k-l"></div>
+        </div>
+
+        <div class="analog-base" id="r-base">
+            <div class="knob" id="k-r"></div>
+        </div>
+
+        <div class="face-btns">
+            <div class="f-btn f-tri" onpointerdown="startCmd('UP')"    onpointerup="stopCmd()">△</div>
+            <div class="f-btn f-sqr" onpointerdown="startCmd('LEFT')"  onpointerup="stopCmd()">□</div>
+            <div class="f-btn f-crc" onpointerdown="startCmd('RIGHT')" onpointerup="stopCmd()">○</div>
+            <div class="f-btn f-crs" onpointerdown="startCmd('DOWN')"  onpointerup="stopCmd()">✕</div>
+        </div>
+
+        <div class="brand">ELFUT</div>
+    </div>
+</div>
+
+<script>
+    let port, writer, btChar;
+    let currentCmd = null;
+    let cmdInterval = null;
+
+    function setStatus(msg, connected) {
+        const el = document.getElementById('statusText');
+        el.innerHTML = `ELFUT V4 &nbsp;|&nbsp; <span>${msg}</span>`;
+        el.className = 'status' + (connected ? ' connected' : '');
+    }
+
+    async function initUSB() {
+        try {
+            port = await navigator.serial.requestPort();
+            await port.open({ baudRate: 9600 });
+            writer = port.writable.getWriter();
+            setStatus('USB BAĞLANDI ✓', true);
+        } catch (e) { alert("USB Hata: " + e.message); }
+    }
+
+    async function initBT() {
+        try {
+            const device = await navigator.bluetooth.requestDevice({
+                acceptAllDevices: true,
+                optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb']
+            });
+            const server  = await device.gatt.connect();
+            const service = await server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+            btChar        = await service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+            setStatus(device.name + ' BAĞLANDI ✓', true);
+        } catch (e) { alert("BT Hata: " + e.message); }
+    }
+
+    async function send(data) {
+        const encoded = new TextEncoder().encode(data + "\n");
+        try {
+            if (btChar)       await btChar.writeValue(encoded);
+            else if (writer)  await writer.write(encoded);
+        } catch(e) { console.error(e); }
+    }
+
+    function startCmd(cmd) {
+        stopCmd();
+        currentCmd = cmd;
+        send(cmd);
+        const btn = document.getElementById('btn-' + cmd);
+        if (btn) btn.classList.add('active');
+        cmdInterval = setInterval(() => send(cmd), 200);
+    }
+
+    function stopCmd() {
+        if (cmdInterval) { clearInterval(cmdInterval); cmdInterval = null; }
+        if (currentCmd) {
+            const btn = document.getElementById('btn-' + currentCmd);
+            if (btn) btn.classList.remove('active');
+            currentCmd = null;
+        }
+        send('STOP');
+    }
+
+    const keyMap = {
+        'w': 'UP',    'W': 'UP',    'ArrowUp':    'UP',
+        'a': 'LEFT',  'A': 'LEFT',  'ArrowLeft':  'LEFT',
+        's': 'DOWN',  'S': 'DOWN',  'ArrowDown':  'DOWN',
+        'd': 'RIGHT', 'D': 'RIGHT', 'ArrowRight': 'RIGHT',
+        ' ': 'STOP'
+    };
+
+    const pressedKeys = new Set();
+
+    window.addEventListener('keydown', (e) => {
+        if (pressedKeys.has(e.key)) return;
+        pressedKeys.add(e.key);
+        const cmd = keyMap[e.key];
+        if (cmd === 'STOP') { stopCmd(); return; }
+        if (cmd) startCmd(cmd);
+    });
+
+    window.addEventListener('keyup', (e) => {
+        pressedKeys.delete(e.key);
+        const cmd = keyMap[e.key];
+        if (cmd) stopCmd();
+    });
+
+    function setupJoy(knobId, baseId, prefix) {
+        const knob = document.getElementById(knobId);
+        const base = document.getElementById(baseId);
+        let active = false;
+
+        const move = (e) => {
+            if (!active) return;
+            e.preventDefault();
+            const p = e.touches ? e.touches[0] : e;
+            const r = base.getBoundingClientRect();
+            let x = p.clientX - (r.left + r.width / 2);
+            let y = p.clientY - (r.top + r.height / 2);
+            const limit = 28;
+            const d = Math.sqrt(x*x + y*y);
+            if (d > limit) { x *= limit/d; y *= limit/d; }
+            knob.style.transform = `translate(${x}px, ${y}px)`;
+            send(`${prefix}:${Math.round(x)},${Math.round(y)}`);
+        };
+
+        const end = () => {
+            if (!active) return;
+            active = false;
+            knob.style.transition = '0.15s';
+            knob.style.transform = 'translate(0,0)';
+            setTimeout(() => knob.style.transition = 'none', 150);
+            send(`${prefix}:0,0`);
+        };
+
+        knob.addEventListener('mousedown',  () => { active = true; knob.style.transition = 'none'; });
+        knob.addEventListener('touchstart', (e) => { active = true; knob.style.transition = 'none'; e.preventDefault(); }, { passive: false });
+        window.addEventListener('mousemove',  move);
+        window.addEventListener('touchmove',  move, { passive: false });
+        window.addEventListener('mouseup',    end);
+        window.addEventListener('touchend',   end);
+    }
+
+    setupJoy('k-l', 'l-base', 'L');
+    setupJoy('k-r', 'r-base', 'R');
+</script>
+
+</body>
+</html>
